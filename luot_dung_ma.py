@@ -1,0 +1,38 @@
+from locale import normalize
+
+
+class PromoBook:
+    def __init__(self):
+        # mã -> số lượt còn lại: tra O(1) trung bình
+        self.remaining_uses = {}
+        # tập các tuple (khách, mã) đã dùng: kiểm tra "đã dùng chưa" O(1) trung bình
+        self.used_pairs = set()
+
+    def add_code(self, code, max_uses):
+        """Thêm mã với số lượt tối đa; trả dòng thông báo."""
+        code = normalize(code)
+        if code in self.remaining_uses:  # không ghi đè số lượt của mã đã có
+            return f"Mã đã tồn tại: {code}"
+        if max_uses < 1:
+            return f"Số lượt không hợp lệ: {max_uses}"
+        self.remaining_uses[code] = max_uses
+        return f"Đã thêm mã {code} ({max_uses} lượt)"
+
+    def use(self, customer, code):
+        """Khách dùng mã; trả dòng thông báo. Chỉ trừ lượt khi áp dụng thành công."""
+        customer = normalize(customer)
+        code = normalize(code)
+        # Thứ tự bắt buộc: tồn tại -> đã dùng -> hết lượt
+        if code not in self.remaining_uses:
+            return f"Mã không tồn tại: {code}"
+        if (customer, code) in self.used_pairs:
+            return f"{customer} đã dùng mã {code}"
+        if self.remaining_uses[code] <= 0:
+            return f"Mã {code} đã hết lượt"
+        self.remaining_uses[code] -= 1
+        self.used_pairs.add((customer, code))
+        return f"Áp dụng {code} cho {customer} (còn {self.remaining_uses[code]} lượt)"
+
+    def remaining(self, code):
+        """Số lượt còn lại của mã; mã không có thì trả -1."""
+        return self.remaining_uses.get(normalize(code), -1)
