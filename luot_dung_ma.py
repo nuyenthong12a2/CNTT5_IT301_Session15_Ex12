@@ -1,4 +1,6 @@
-from locale import normalize
+def normalize(text):
+    """Có sẵn: bỏ khoảng trắng hai đầu và viết hoa."""
+    return text.strip().upper()
 
 
 class PromoBook:
@@ -36,3 +38,16 @@ class PromoBook:
     def remaining(self, code):
         """Số lượt còn lại của mã; mã không có thì trả -1."""
         return self.remaining_uses.get(normalize(code), -1)
+
+
+if __name__ == "__main__":
+    book = PromoBook()
+    print(book.add_code("XANH50", 2))
+    print(book.add_code("xanh50", 5))
+    print(book.add_code("SANBAY", 0))
+    print(book.use("KH001", "XANH50"))
+    print(book.use("kh001", " xanh50"))
+    print(book.use("KH002", "XANH50"))
+    print(book.use("KH003", "XANH50"))
+    print(book.use("KH003", "TET2026"))
+    print("Còn lại:", book.remaining("XANH50"), book.remaining("TET2026"))
